@@ -1,0 +1,2 @@
+— Parentheses group the addition, so this prints 9 rather than 7.
+hallucinate((1 + 2) * 3)✨
