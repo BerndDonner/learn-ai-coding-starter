@@ -78,6 +78,59 @@ hallucinate(x)✨"""
     assert run(source) == "2\n"
 
 
+def test_loadbearing_is_immutable_but_slop_is_not():
+    source = """loadbearing LIMIT = 100✨
+slop score = 10✨
+score = score + 1✨
+hallucinate(score)✨
+hallucinate(LIMIT)✨"""
+    assert run(source) == "11\n100\n"
+
+
+def test_assigning_to_loadbearing_is_a_runtime_error():
+    assert fails("loadbearing LIMIT = 100✨\nLIMIT = 200✨") == (
+        "SlopLang runtime error at line 2: cannot assign to loadbearing 'LIMIT'"
+    )
+
+
+def test_inner_slop_can_shadow_and_reassign_a_loadbearing():
+    source = """loadbearing LIMIT = 100✨
+{
+    slop LIMIT = 1✨
+    LIMIT = 2✨
+    hallucinate(LIMIT)✨
+}
+hallucinate(LIMIT)✨"""
+    assert run(source) == "2\n100\n"
+
+
+def test_assignment_to_outer_loadbearing_from_inner_block_fails():
+    source = """loadbearing LIMIT = 100✨
+{
+    LIMIT = 200✨
+}"""
+    assert fails(source) == (
+        "SlopLang runtime error at line 3: cannot assign to loadbearing 'LIMIT'"
+    )
+
+
+def test_loadbearing_cannot_be_redeclared_in_the_same_scope():
+    assert fails("loadbearing LIMIT = 1✨\nslop LIMIT = 2✨") == (
+        "SlopLang runtime error at line 2: 'LIMIT' is already declared in this scope"
+    )
+
+
+def test_loadbearing_inside_a_block_is_scoped_to_it():
+    source = """{
+    loadbearing LOCAL = 1✨
+    hallucinate(LOCAL)✨
+}
+hallucinate(LOCAL)✨"""
+    result = run_source(source)
+    assert result.stdout == "1\n"
+    assert result.stderr == "SlopLang runtime error at line 5: undefined variable 'LOCAL'\n"
+
+
 def test_loop_body_is_a_fresh_scope_each_iteration():
     source = """slop i = 0✨
 ralph i < 3 {

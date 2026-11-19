@@ -76,6 +76,7 @@
           python
           pkgs.git
           pkgs.uv
+          pkgs.bun
           uvSync
           opencodeFixed
           nixos-config.packages.${system}.bootdev-cli
