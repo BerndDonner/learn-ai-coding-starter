@@ -87,6 +87,17 @@
         message = "Boot.dev Sloperator development shell ready";
       };
     in {
+      apps.${system}.smoke-test = nixos-config.lib.mkSmokeTest {
+        inherit pkgs;
+        command = [ "bash" "-ec" ''
+          uv-sync --locked
+          uv run --no-sync pytest
+          uv run --no-sync ruff --version
+          uv run --no-sync ty --version
+          opencode --version
+        '' ];
+      };
+
       devShells.${system}.default = baseShell.overrideAttrs (old: {
         shellHook = (old.shellHook or "") + ''
           # Keep uv on the Nix-provided Python 3.13 interpreter.
