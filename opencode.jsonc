@@ -2,7 +2,16 @@
   "$schema": "https://opencode.ai/config.json",
   "model": "opencode/deepseek-v4.1-flash-free",
   "watcher": {
-    "ignore": ["logs/**"]
+    "ignore": [
+      "logs/**"
+    ]
+  },
+  "compaction": {
+    "auto": true,
+    "keep": {
+      "tokens": 10000
+    },
+    "buffer": 20000
   },
   "permissions": [
     {
@@ -28,6 +37,11 @@
     {
       "action": "subagent",
       "resource": "explore",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "*.env",
       "effect": "deny"
     }
   ]
