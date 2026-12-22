@@ -4,7 +4,7 @@
   inputs = {
     nixos-config.url = "github:BerndDonner/NixOS-Config";
     nixpkgs.follows = "nixos-config/nixpkgs";
-    opencode.url = "github:anomalyco/opencode/v2.2.5";
+    opencode.url = "github:anomalyco/opencode/v2.6.6";
   };
 
   outputs = { nixpkgs, nixos-config, opencode, ... }:
@@ -12,14 +12,6 @@
       system = "x86_64-linux";
       pkgs = import nixpkgs { inherit system; };
       python = pkgs.python313;
-
-      # Work around the incorrect node_modules hash in the pinned OpenCode tag.
-      # Remove this override when updating to an upstream fixed version.
-      opencodeFixed = opencode.packages.${system}.default.overrideAttrs (old: {
-        node_modules = old.node_modules.override {
-          hash = "sha256-+GgLX4lq8fPOJVoDGp220uiCTLB0ZwrBkcNo36q9MZU=";
-        };
-      });
 
       # Keep uv as the Python package manager, but repair Linux wheels with
       # native ELF executables (Ruff and ty) for NixOS after each uv sync.
@@ -78,7 +70,7 @@
           pkgs.uv
           pkgs.bun
           uvSync
-          opencodeFixed
+          opencode.packages.${system}.default
           nixos-config.packages.${system}.bootdev-cli
         ];
 
